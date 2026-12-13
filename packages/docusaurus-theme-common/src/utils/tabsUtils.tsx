@@ -38,6 +38,7 @@ export interface TabsProps {
   readonly groupId?: string;
   readonly className?: string;
   readonly queryString?: string | boolean;
+  readonly id?: string;
 }
 
 export interface TabItemProps {
@@ -186,7 +187,8 @@ function getQueryStringKey({
 function useTabQueryString({
   queryString = false,
   groupId,
-}: Pick<TabsProps, 'queryString' | 'groupId'>) {
+  id,
+}: Pick<TabsProps, 'queryString' | 'groupId' | 'id'>) {
   const history = useHistory();
   const key = getQueryStringKey({queryString, groupId});
   const value = useQueryStringValue(key);
@@ -198,9 +200,14 @@ function useTabQueryString({
       }
       const searchParams = new URLSearchParams(history.location.search);
       searchParams.set(key, newValue);
-      history.replace({...history.location, search: searchParams.toString()});
+      history.replace({
+        ...history.location,
+        search: searchParams.toString(),
+        // The tab stays under the cursor: the router must not scroll to it
+        ...(id ? {hash: id, state: {preventScroll: true}} : {}),
+      });
     },
-    [key, history],
+    [key, id, history],
   );
 
   return [value, setValue] as const;
@@ -231,7 +238,7 @@ type TabsContextValue = {
 };
 
 export function useTabsContextValue(props: TabsProps): TabsContextValue {
-  const {defaultValue, queryString = false, groupId} = props;
+  const {defaultValue, queryString = false, groupId, id} = props;
   const tabValues = useTabValues(props);
 
   const [selectedValue, setSelectedValue] = useState(() =>
@@ -241,6 +248,7 @@ export function useTabsContextValue(props: TabsProps): TabsContextValue {
   const [queryStringValue, setQueryString] = useTabQueryString({
     queryString,
     groupId,
+    id,
   });
 
   const [storageValue, setStorageValue] = useTabStorage({

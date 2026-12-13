@@ -8,7 +8,10 @@
 import type React from 'react';
 import type {ReactNode} from 'react';
 import clsx from 'clsx';
-import {ThemeClassNames} from '@docusaurus/theme-common';
+import {
+  ThemeClassNames,
+  useAnchorTargetClassName,
+} from '@docusaurus/theme-common';
 import {
   useScrollPositionBlocker,
   useTabsContextValue,
@@ -16,6 +19,7 @@ import {
   sanitizeTabsChildren,
   TabsProvider,
 } from '@docusaurus/theme-common/internal';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import type {Props} from '@theme/Tabs';
 import styles from './styles.module.css';
@@ -106,14 +110,24 @@ function TabContent({children}: {children: ReactNode}) {
 }
 
 function TabsContainer({
+  id,
   className,
   children,
 }: {
+  id?: string;
   className?: string;
   children: ReactNode;
 }): ReactNode {
+  useBrokenLinks().collectAnchor(id);
+  const anchorTargetClassName = useAnchorTargetClassName(id);
   return (
-    <div className={clsx(ThemeClassNames.tabs.container, styles.tabList)}>
+    <div
+      id={id}
+      className={clsx(
+        ThemeClassNames.tabs.container,
+        styles.tabList,
+        anchorTargetClassName,
+      )}>
       <TabList
         // Surprising but historical
         // className is applied on TabList, not on TabsContainer
@@ -133,7 +147,7 @@ export default function Tabs(props: Props): ReactNode {
       // Remount tabs after hydration
       // Temporary fix for https://github.com/meta/docusaurus/issues/5653
       key={String(isBrowser)}>
-      <TabsContainer className={props.className}>
+      <TabsContainer id={props.id} className={props.className}>
         {sanitizeTabsChildren(props.children)}
       </TabsContainer>
     </TabsProvider>

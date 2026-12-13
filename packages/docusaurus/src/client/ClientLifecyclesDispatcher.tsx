@@ -27,6 +27,16 @@ export function dispatchLifecycleAction<K extends keyof ClientModule>(
   return () => callbacks.forEach((cb) => cb?.());
 }
 
+function isScrollPrevented(location: Location): boolean {
+  const {state} = location;
+  return (
+    typeof state === 'object' &&
+    state !== null &&
+    'preventScroll' in state &&
+    state.preventScroll === true
+  );
+}
+
 function scrollAfterNavigation({
   location,
   previousLocation,
@@ -36,6 +46,10 @@ function scrollAfterNavigation({
 }) {
   if (!previousLocation) {
     return; // no-op: use native browser feature
+  }
+
+  if (isScrollPrevented(location)) {
+    return;
   }
 
   const samePathname = location.pathname === previousLocation.pathname;

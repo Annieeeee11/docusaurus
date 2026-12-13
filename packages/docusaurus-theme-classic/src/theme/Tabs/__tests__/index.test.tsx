@@ -7,12 +7,22 @@
 // @vitest-environment jsdom
 import {describe, expect, it} from 'vitest';
 import type {PropsWithChildren, ReactNode} from 'react';
-import {render} from '@testing-library/react';
+import {render, fireEvent, within} from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import {ScrollControllerProvider} from '@docusaurus/theme-common/internal';
-import {StaticRouter} from 'react-router-dom';
+import {MemoryRouter, StaticRouter, useLocation} from 'react-router-dom';
+import {Context} from '@docusaurus/core/src/client/docusaurusContext';
+import {
+  BrokenLinksProvider,
+  createStatefulBrokenLinks,
+} from '@docusaurus/core/src/client/BrokenLinksContext';
 import Tabs from '../index';
 import TabItem from '../../TabItem';
+import type {DocusaurusContext} from '@docusaurus/types';
+
+const docusaurusContext = {
+  siteConfig: {themeConfig: {navbar: {hideOnScroll: false}}},
+} as unknown as DocusaurusContext;
 
 function TestProviders({
   children,
@@ -22,9 +32,11 @@ function TestProviders({
   pathname?: string;
 }) {
   return (
-    <StaticRouter location={{pathname}}>
-      <ScrollControllerProvider>{children}</ScrollControllerProvider>
-    </StaticRouter>
+    <Context value={docusaurusContext}>
+      <StaticRouter location={{pathname}}>
+        <ScrollControllerProvider>{children}</ScrollControllerProvider>
+      </StaticRouter>
+    </Context>
   );
 }
 
@@ -307,5 +319,73 @@ describe('Tabs', () => {
         </TestProviders>,
       );
     }).not.toThrow();
+  });
+
+  describe('id', () => {
+    function LocationProbe() {
+      const {pathname, search, hash, state} = useLocation();
+      return (
+        <output data-state={JSON.stringify(state)}>
+          {pathname + search + hash}
+        </output>
+      );
+    }
+
+    function renderTabsAt(url: string, tabsProps: {id?: string}) {
+      const {container} = render(
+        <Context value={docusaurusContext}>
+          <MemoryRouter initialEntries={[url]}>
+            <ScrollControllerProvider>
+              <Tabs queryString="os" {...tabsProps}>
+                <TabItem value="android">Android</TabItem>
+                <TabItem value="ios">iOS</TabItem>
+              </Tabs>
+              <LocationProbe />
+            </ScrollControllerProvider>
+          </MemoryRouter>
+        </Context>,
+      );
+      const {getByRole} = within(container);
+      return {
+        tabsContainer: getByRole('tablist').parentElement,
+        iosTab: getByRole('tab', {name: 'ios'}),
+        location: getByRole('status'),
+      };
+    }
+
+    it('renders the id on the tabs container', () => {
+      const {tabsContainer} = renderTabsAt('/page', {id: 'my-tabs'});
+      expect(tabsContainer).toHaveAttribute('id', 'my-tabs');
+    });
+
+    it('adds the id as url hash when selecting a tab', () => {
+      const {iosTab, location} = renderTabsAt('/page?other=1#heading', {
+        id: 'my-tabs',
+      });
+      fireEvent.click(iosTab);
+      expect(location).toHaveTextContent('/page?other=1&os=ios#my-tabs');
+      expect(location).toHaveAttribute('data-state', '{"preventScroll":true}');
+    });
+
+    it('keeps the url hash when selecting a tab without id', () => {
+      const {iosTab, location} = renderTabsAt('/page#heading', {});
+      fireEvent.click(iosTab);
+      expect(location).toHaveTextContent('/page?os=ios#heading');
+      expect(location).not.toHaveAttribute('data-state');
+    });
+
+    it('collects the id as an anchor for the broken links checker', () => {
+      const brokenLinks = createStatefulBrokenLinks();
+      render(
+        <BrokenLinksProvider brokenLinks={brokenLinks}>
+          <TestProviders>
+            <Tabs id="my-tabs">
+              <TabItem value="android">Android</TabItem>
+            </Tabs>
+          </TestProviders>
+        </BrokenLinksProvider>,
+      );
+      expect(brokenLinks.getCollectedAnchors()).toEqual(['my-tabs']);
+    });
   });
 });

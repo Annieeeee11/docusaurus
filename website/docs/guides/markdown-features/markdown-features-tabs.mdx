@@ -319,7 +319,7 @@ li[role='tab'][data-value='apple'] {
 
 ## Query string {/* #query-string */}
 
-It is possible to persist the selected tab into the url search parameters. This enables you to share a link to a page which pre-selects the tab - linking from your Android app to documentation with the Android tabs pre-selected. This feature does not provide an anchor link - the browser will not scroll to the tab.
+It is possible to persist the selected tab into the url search parameters. This enables you to share a link to a page which pre-selects the tab - linking from your Android app to documentation with the Android tabs pre-selected. The browser will not scroll to the tab, unless the `<Tabs>` component has an [`id`](#query-string-anchor).
 
 Use the `queryString` prop to enable this feature and define the search param name to use.
 
@@ -376,3 +376,30 @@ For convenience, when the `queryString` prop is `true`, the `groupId` value will
 When the page loads, the tab query string choice will be restored in priority over the `groupId` choice (using `localStorage`).
 
 :::
+
+### Linking to a tab {/* #query-string-anchor */}
+
+Several `<Tabs>` of a page can use the same search param, so a search param alone cannot tell the browser where to scroll. Add an `id` prop to make the `<Tabs>` component an anchor target.
+
+```tsx
+// highlight-next-line
+<Tabs id="mobile-os" queryString="current-os">
+  <TabItem value="android" label="Android">
+    Android
+  </TabItem>
+  <TabItem value="ios" label="iOS">
+    iOS
+  </TabItem>
+</Tabs>
+```
+
+```mdx-code-block
+<BrowserWindow>
+  <Tabs id="mobile-os" queryString="current-os">
+    <TabItem value="android" label="Android">Android</TabItem>
+    <TabItem value="ios" label="iOS">iOS</TabItem>
+  </Tabs>
+</BrowserWindow>
+```
+
+As soon as a tab is clicked, the `id` is also added as the url hash: `?current-os=ios#mobile-os`. Opening this url selects the iOS tab and scrolls to it.

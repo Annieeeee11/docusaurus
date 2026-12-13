@@ -79,3 +79,29 @@ export function InstallationTabs() {
 }
 
 <InstallationTabs />
+
+## Tabs with id and query string
+
+```mdx-code-block
+<Tabs id="tabs-id-1" queryString="current-os">
+  <TabItem value="android" label="Android">
+    Android 1
+  </TabItem>
+  <TabItem value="ios" label="iOS">
+    iOS 1
+  </TabItem>
+</Tabs>
+```
+
+```mdx-code-block
+<Tabs id="tabs-id-2" queryString="current-os">
+  <TabItem value="android" label="Android">
+    Android 2
+  </TabItem>
+  <TabItem value="ios" label="iOS">
+    iOS 2
+  </TabItem>
+</Tabs>
+```
+
+When clicking tabs above, their id should be added as the URL hash, and they should stay under cursor. Opening [this link](?current-os=ios#tabs-id-2) should select the iOS tabs and scroll to the second ones.
