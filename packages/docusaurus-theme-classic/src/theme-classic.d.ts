@@ -1403,6 +1403,17 @@ declare module '@theme/NavbarItem/SearchNavbarItem' {
   export default function SearchNavbarItem(props: Props): ReactNode;
 }
 
+declare module '@theme/NavbarItem/ColorModeToggleNavbarItem' {
+  import type {ReactNode} from 'react';
+
+  export interface Props {
+    readonly mobile?: boolean;
+    readonly className?: string;
+  }
+
+  export default function ColorModeToggleNavbarItem(props: Props): ReactNode;
+}
+
 declare module '@theme/NavbarItem/LocaleDropdownNavbarItem' {
   import type {ReactNode} from 'react';
   import type {Props as DropdownNavbarItemProps} from '@theme/NavbarItem/DropdownNavbarItem';
@@ -1498,6 +1509,7 @@ declare module '@theme/NavbarItem/ComponentTypes' {
   import type DropdownNavbarItem from '@theme/NavbarItem/DropdownNavbarItem';
   import type LocaleDropdownNavbarItem from '@theme/NavbarItem/LocaleDropdownNavbarItem';
   import type SearchNavbarItem from '@theme/NavbarItem/SearchNavbarItem';
+  import type ColorModeToggleNavbarItem from '@theme/NavbarItem/ColorModeToggleNavbarItem';
   import type HtmlNavbarItem from '@theme/NavbarItem/HtmlNavbarItem';
   import type DocNavbarItem from '@theme/NavbarItem/DocNavbarItem';
   import type DocSidebarNavbarItem from '@theme/NavbarItem/DocSidebarNavbarItem';
@@ -1508,6 +1520,7 @@ declare module '@theme/NavbarItem/ComponentTypes' {
     readonly default: typeof DefaultNavbarItem;
     readonly localeDropdown: typeof LocaleDropdownNavbarItem;
     readonly search: typeof SearchNavbarItem;
+    readonly colorModeToggle: typeof ColorModeToggleNavbarItem;
     readonly dropdown: typeof DropdownNavbarItem;
     readonly html: typeof HtmlNavbarItem;
     readonly doc: typeof DocNavbarItem;
@@ -1532,6 +1545,7 @@ declare module '@theme/NavbarItem' {
   import type {Props as DocsVersionDropdownNavbarItemProps} from '@theme/NavbarItem/DocsVersionDropdownNavbarItem';
   import type {Props as LocaleDropdownNavbarItemProps} from '@theme/NavbarItem/LocaleDropdownNavbarItem';
   import type {Props as SearchNavbarItemProps} from '@theme/NavbarItem/SearchNavbarItem';
+  import type {Props as ColorModeToggleNavbarItemProps} from '@theme/NavbarItem/ColorModeToggleNavbarItem';
   import type {Props as HtmlNavbarItemProps} from '@theme/NavbarItem/HtmlNavbarItem';
 
   export type LinkLikeNavbarItemProps =
@@ -1553,6 +1567,9 @@ declare module '@theme/NavbarItem' {
       | ({
           readonly type: 'search';
         } & SearchNavbarItemProps)
+      | ({
+          readonly type: 'colorModeToggle';
+        } & ColorModeToggleNavbarItemProps)
     );
 
   export type NavbarItemType = Props['type'];

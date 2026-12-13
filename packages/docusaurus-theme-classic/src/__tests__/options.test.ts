@@ -264,6 +264,12 @@ describe('themeConfig', () => {
             position: 'right',
             className: 'search-bar-wrapper',
           },
+          // Color mode toggle with className
+          {
+            type: 'colorModeToggle',
+            position: 'right',
+            className: 'color-mode-toggle-wrapper',
+          },
         ],
       },
     };
@@ -330,6 +336,42 @@ describe('themeConfig', () => {
       testValidateThemeConfig(config),
     ).toThrowErrorMatchingInlineSnapshot(
       `[ValidationError: Bad navbar item type joke]`,
+    );
+  });
+
+  it('rejects color mode toggle navbar item with unknown attribute', () => {
+    const config = {
+      navbar: {
+        items: [
+          {
+            type: 'colorModeToggle',
+            label: 'Color mode',
+          },
+        ],
+      },
+    };
+    expect(() =>
+      testValidateThemeConfig(config),
+    ).toThrowErrorMatchingInlineSnapshot(
+      `[ValidationError: "navbar.items[0].label" is not allowed]`,
+    );
+  });
+
+  it('rejects color mode toggle navbar item in dropdown', () => {
+    const config = {
+      navbar: {
+        items: [
+          {
+            label: 'Dropdown',
+            items: [{type: 'colorModeToggle'}],
+          },
+        ],
+      },
+    };
+    expect(() =>
+      testValidateThemeConfig(config),
+    ).toThrowErrorMatchingInlineSnapshot(
+      `[ValidationError: Nested dropdowns are not allowed]`,
     );
   });
 

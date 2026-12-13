@@ -764,6 +764,49 @@ export default {
 };
 ```
 
+#### Navbar color mode toggle {/* #navbar-color-mode-toggle */}
+
+The [color mode](#color-mode---dark-mode) toggle is displayed after the right navbar items.
+
+However, with this special navbar item type, you can change the default location.
+
+```mdx-code-block
+<APITable name="navbar-color-mode-toggle">
+```
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | `'colorModeToggle'` | **Required** | Sets the type of this item to a color mode toggle. |
+| `position` | <code>'left' \| 'right'</code> | `'left'` | The side of the navbar this item should appear on. |
+| `className` | `string` | / | Custom CSS class for this navbar item. |
+
+```mdx-code-block
+</APITable>
+```
+
+```js title="docusaurus.config.js"
+export default {
+  themeConfig: {
+    navbar: {
+      items: [
+        // highlight-start
+        {
+          type: 'colorModeToggle',
+          position: 'right',
+        },
+        // highlight-end
+      ],
+    },
+  },
+};
+```
+
+:::note
+
+On small viewports, the toggle stays in the navbar sidebar header. The `colorMode.disableSwitch` option also hides this navbar item.
+
+:::
+
 #### Navbar with custom HTML {/* #navbar-with-custom-html */}
 
 You can also render your own HTML markup inside a navbar item using this navbar item type.

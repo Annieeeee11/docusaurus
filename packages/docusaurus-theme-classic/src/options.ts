@@ -193,6 +193,7 @@ const DropdownSubitemSchema = Joi.object({
         itemWithType('docsVersionDropdown'),
         itemWithType('localeDropdown'),
         itemWithType('search'),
+        itemWithType('colorModeToggle'),
       ),
       then: Joi.forbidden().messages({
         'any.unknown': 'Nested dropdowns are not allowed',
@@ -239,6 +240,11 @@ const SearchItemSchema = Joi.object({
   className: Joi.string(),
 });
 
+const ColorModeToggleItemSchema = Joi.object({
+  type: Joi.string().equal('colorModeToggle').required(),
+  className: Joi.string(),
+});
+
 const NavbarItemSchema = Joi.object({
   position: NavbarItemPosition,
 }).when('.', {
@@ -270,6 +276,10 @@ const NavbarItemSchema = Joi.object({
     {
       is: itemWithType('search'),
       then: SearchItemSchema,
+    },
+    {
+      is: itemWithType('colorModeToggle'),
+      then: ColorModeToggleItemSchema,
     },
     {
       is: itemWithType('html'),
