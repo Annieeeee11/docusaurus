@@ -57,7 +57,7 @@ const resolveAliases: AliasOptions = [
   // This won't always be true, but good enough for now
   {
     find: /^@theme\/(.*)$/,
-    replacement: '@docusaurus/theme-classic/src/theme/$1',
+    replacement: `${rootDir}packages/docusaurus-theme-classic/src/theme/$1`,
   },
 
   // Resolve `@site/*` aliases against our own website
@@ -68,7 +68,7 @@ const resolveAliases: AliasOptions = [
   // This way, tests work without having to rebuild those packages
   {
     find: /^@docusaurus\/plugin-content-(docs|blog|pages)\/client$/,
-    replacement: `${rootDir}packages/docusaurus-plugin-content-$1/src/client/index.ts`,
+    replacement: `${rootDir}packages/docusaurus-plugin-content-$1/src/client/index`,
   },
   // Resolve content plugins (bare package) to src instead of lib.
   {

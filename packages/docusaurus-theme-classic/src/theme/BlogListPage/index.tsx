@@ -7,7 +7,6 @@
 
 import type {ReactNode} from 'react';
 
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {
   PageMetadata,
   HtmlClassNameProvider,
@@ -22,15 +21,10 @@ import BlogListPageStructuredData from '@theme/BlogListPage/StructuredData';
 
 function BlogListPageMetadata(props: Props): ReactNode {
   const {metadata} = props;
-  const {
-    siteConfig: {title: siteTitle},
-  } = useDocusaurusContext();
-  const {blogDescription, blogTitle, permalink} = metadata;
-  const isBlogOnlyMode = permalink === '/';
-  const title = isBlogOnlyMode ? siteTitle : blogTitle;
+  const {blogDescription, blogTitle} = metadata;
   return (
     <>
-      <PageMetadata title={title} description={blogDescription} />
+      <PageMetadata title={blogTitle} description={blogDescription} />
       <SearchMetadata tag="blog_posts_list" />
     </>
   );
